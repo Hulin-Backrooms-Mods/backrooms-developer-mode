@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text;
 using BepInEx;
 using HarmonyLib;
 using UnityEngine;
@@ -13,7 +14,7 @@ using UnityEngine.UI;
 
 namespace BackroomsWorkshop
 {
-    [BepInPlugin(PluginId, "Backrooms Developer Mode", "0.2.2")]
+    [BepInPlugin(PluginId, "開發者模式模組", "0.2.7")]
     public sealed partial class Workshop : BaseUnityPlugin
     {
         private const string PluginId = "local.hulin.workshop";
@@ -23,7 +24,7 @@ namespace BackroomsWorkshop
         private object runServer, runPlayer;
         private MethodInfo startEvent, travel, newItem, addItem, syncStats, broadcast, getItem;
         private Catalog catalog;
-        private bool invincible, inTransition, ready, opened;
+        private bool invincible, forceCritical, inTransition, ready, opened;
         private Choice nextEvent, nextFloor;
         private bool replaceNextEncounter;
         private int floorAfter;
@@ -61,9 +62,11 @@ namespace BackroomsWorkshop
                 harmony.Patch(Game.Method(server, "get_CommissionFull"), postfix: Hook("AllowExplicitCommission"));
                 Patch(Game.Method(server, "EnterLevel", typeof(string)), "BeforeEnterLevel");
                 harmony.Patch(travel, prefix: Hook("BeforeTravel"), finalizer: Hook("FinishTravel"));
+                BindCombatTest(server, player);
+                BindCriticalRolls(server, player);
                 active = this;
                 ready = true;
-                Logger.LogInfo("Backrooms Developer Mode ready. Press F9.");
+                Logger.LogInfo("The Backrooms Workshop ready. Press F9.");
             }
             catch (Exception error)
             {
@@ -112,6 +115,7 @@ namespace BackroomsWorkshop
             if (phase == "GameOver" || (runPlayer != null && player == null))
             {
                 invincible = false;
+                forceCritical = false;
                 nextEvent = nextFloor = null;
                 ClearAdventureQueues();
             }
@@ -302,6 +306,7 @@ namespace BackroomsWorkshop
             }
             runServer = runPlayer = equippedTarget = null;
             invincible = false;
+            forceCritical = false;
             nextFloor = nextEvent = null;
             ClearAdventureQueues();
             draftPlayer = null;
@@ -363,3 +368,4 @@ namespace BackroomsWorkshop
         }
     }
 }
+

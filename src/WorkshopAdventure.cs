@@ -75,6 +75,8 @@ namespace BackroomsWorkshop
 
         private void ClearAdventureQueues()
         {
+            queuedDummyCount = 0;
+            trainingServer = null;
             nextDepth = null;
             trackingTravel = false;
             replaceNextEncounter = false;
@@ -276,6 +278,7 @@ namespace BackroomsWorkshop
             GUILayout.BeginVertical(card);
             GUILayout.Label("開局角色", heading);
             GUILayout.Label("可選擇遊戲資料中的全部角色。關閉 F9，照常按準備和開始冒險，就會套用選定的角色。", muted);
+            if (Button("一鍵解鎖所有角色", 205, true)) command = UnlockLobbyCharacters;
             if (startingRole != null)
             {
                 GUILayout.Label("已選　" + startingRole.Label, label);
@@ -294,6 +297,31 @@ namespace BackroomsWorkshop
             }
             GUILayout.EndVertical();
             Pick("角色名稱或 ID", catalog.Characters, row => ReferenceEquals(row, characterChoice), row => characterChoice = row);
+        }
+
+        private void UnlockLobbyCharacters()
+        {
+            if (LobbyPlayer() == null || Game.Yes(game, "CloudOn"))
+                throw new InvalidOperationException("請在離線單人大廳使用角色解鎖。");
+
+            var profile = Game.Read(game, "profile");
+            var unlocked = Game.Read(profile, "unlockedCharacters") as ICollection<string>;
+            if (unlocked == null || unlocked.IsReadOnly)
+                throw new InvalidOperationException("此版本的本機角色清單無法寫入。");
+
+            var content = Game.TypeOf("GameContent");
+            var hiddenHere = Game.Method(content, "HiddenHere", typeof(string));
+            var hasCharacter = Game.Method(profile.GetType(), "HasCharacter", typeof(string));
+            var lockedIds = catalog.Characters.Select(row => row.Id)
+                .Where(id => !string.IsNullOrEmpty(id) &&
+                    !(bool)hiddenHere.Invoke(null, new object[] { id }) &&
+                    !(bool)hasCharacter.Invoke(profile, new object[] { id }))
+                .Distinct(StringComparer.Ordinal).ToArray();
+            foreach (string id in lockedIds) unlocked.Add(id);
+
+            Report(lockedIds.Length == 0
+                ? "原版選角可顯示的角色皆已解鎖。"
+                : "已解鎖 " + lockedIds.Length + " 名角色。關閉 F9 後即可在原版介面選角。");
         }
 
         private static void BeforeStartingAdventure(object __instance)

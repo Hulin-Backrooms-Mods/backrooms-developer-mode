@@ -8,7 +8,7 @@ namespace BackroomsWorkshop
 {
     public sealed partial class Workshop
     {
-        private static readonly string[] tabs = { "角色狀態", "物品生成", "武器詞條", "事件與樓層", "裝備工作檯", "任務" };
+        private static readonly string[] tabs = { "角色狀態", "物品生成", "武器詞條", "事件與樓層", "裝備工作檯", "任務", "戰鬥測試" };
         private static readonly string[] attributes = { "力量", "敏捷", "體質", "感知", "智力", "魅力" };
         private static readonly string[] playerFields = { "hp", "sanity", "coins", "hunger", "thirst", "inventoryBase", "level" };
         private static readonly string[] playerLabels = { "生命", "理智", "金錢", "飢餓", "口渴", "背包基礎容量", "角色等級" };
@@ -54,7 +54,12 @@ namespace BackroomsWorkshop
             GUILayout.EndHorizontal();
             GUILayout.Space(10);
             scroll = GUILayout.BeginScrollView(scroll, GUILayout.ExpandHeight(true));
-            if (catalog == null)
+            if (tab == 6)
+            {
+                if (Player() != null) DrawCombatTest();
+                else GUILayout.Label("開始單人冒險後即可使用這一頁。", label);
+            }
+            else if (catalog == null)
             {
                 if (Button("重新讀取遊戲資料", 180)) command = () => RefreshCatalog(true);
             }
@@ -97,6 +102,13 @@ namespace BackroomsWorkshop
             GUILayout.FlexibleSpace();
             if (Button(invincible ? "無敵  開啟中" : "開啟無敵", 145, invincible))
                 command = () => { RequirePlayer(); invincible = !invincible; Report(invincible ? "無敵已開啟。" : "無敵已關閉。"); };
+            if (Button(forceCritical ? "擲骰大成功  開啟中" : "擲骰必定大成功", 175, forceCritical))
+                command = () =>
+                {
+                    RequirePlayer();
+                    forceCritical = !forceCritical;
+                    Report(forceCritical ? "角色擲骰大成功已開啟。" : "角色擲骰大成功已關閉。");
+                };
             if (Button("回滿生命與理智", 165))
                 command = () =>
                 {
