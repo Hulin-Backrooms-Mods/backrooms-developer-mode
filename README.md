@@ -1,6 +1,6 @@
 # Backrooms Developer Mode
 
-**開發者模式模組** · v0.2.7
+**開發者模式模組** · v0.2.9
 
 在單人遊戲中調整角色、物品與探索流程的開發者工具。
 
@@ -46,7 +46,7 @@
 ## 安裝
 
 1. 安裝與遊戲相容的 BepInEx 5 Mono，啟動一次後關閉遊戲。
-2. 從 [Releases](https://github.com/Hulin-Backrooms-Mods/backrooms-developer-mode/releases) 下載 BackroomsDeveloperMode-0.2.7.zip。
+2. 從 [Releases](https://github.com/Hulin-Backrooms-Mods/backrooms-developer-mode/releases) 下載 BackroomsDeveloperMode-0.2.9.zip。
 3. 解壓縮至遊戲根目錄，合併 BepInEx/plugins。移除同模組的舊版 DLL 後再啟動。
 
 ## 注意事項
@@ -61,3 +61,10 @@ src 包含 C# 原始碼。編譯需使用合法安裝的遊戲及 BepInEx 參考
 
 非官方模組。
 
+
+
+## 版本驗證
+
+以 Steam build 27806008 參考組件編譯，隔離副本確認模組初始化。完整遊戲流程尚未逐項實測。
+
+此版本保留隔離測試帳戶與 -guest 測試副本限制。
